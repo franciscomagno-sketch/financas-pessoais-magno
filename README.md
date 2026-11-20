@@ -13,15 +13,19 @@ Repositório exclusivo para o desenvolvimento do sistema financeiro pessoal.
 - O agente Mago chamará uma função segura no servidor. Ela deverá apresentar uma prévia e executar operações financeiras somente após autorização explícita.
 - GitHub Actions para verificações de código e testes, sem armazenar segredos no repositório.
 
-## Ambiente de desenvolvimento e testes
-- Começar com execução local e dados fictícios em ambiente isolado.
-- Não conectar nem alterar o site ou o projeto Supabase existentes durante esta etapa.
+## Ambiente local de desenvolvimento e testes
+- Desenvolver e testar localmente, com dados fictícios, antes de conectar qualquer serviço externo.
+- Não conectar nem alterar o site ou os projetos Supabase existentes nesta etapa.
 - Não usar dados financeiros reais nos testes.
-- Não incluir senhas, tokens, chaves ou outros segredos no repositório.
+- Quando a aplicação for iniciada, manter configurações locais em arquivos não versionados; disponibilizar apenas um exemplo sem valores secretos. Nunca incluir senhas, tokens ou chaves no repositório.
+- Usar testes automatizados e fixtures fictícias; limpar e reinicializar os dados de teste entre execuções.
+- A futura integração com banco deverá usar um ambiente local ou descartável separado da produção, com migrações versionadas e dados sintéticos. Nenhum projeto remoto será criado ou conectado sem autorização explícita.
+- Ainda não há aplicação, dependências instaladas, ambiente Supabase local ou pipeline de CI configurados. Os detalhes de versões e comandos serão definidos junto com a implementação, sem presumir que já estejam funcionando.
 
-## Segurança
+## Segurança e limites de autorização
 - Operações financeiras do agente exigem prévia e autorização explícita antes de executar.
-- A aprovação da especificação funcional não autoriza alterações em produção.
+- Não guardar segredos no repositório nem usar dados financeiros reais em testes.
+- A aprovação da especificação funcional e da arquitetura não autoriza alterações em produção, criação de serviços externos ou conexão com o Supabase existente.
 
 ## Próxima etapa
-Detalhar a configuração local e definir o ambiente isolado de testes antes de implementar ou conectar qualquer serviço.
+Revisar esta documentação e, depois, definir as versões e comandos de configuração local antes de iniciar a implementação. Qualquer serviço externo ou ambiente remoto dependerá de autorização específica.
