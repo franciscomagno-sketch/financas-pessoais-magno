@@ -1,29 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 
+type Page = "Início" | "Contas" | "Cartões" | "Lançamentos" | "Recorrências" | "Categorias" | "Orçamentos e relatórios" | "Histórico";
+const pages: Page[] = ["Início", "Contas", "Cartões", "Lançamentos", "Recorrências", "Categorias", "Orçamentos e relatórios", "Histórico"];
+
 function App() {
-  return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 960, margin: "48px auto", padding: 24, color: "#15352d" }}>
-      <p style={{ color: "#52766b", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>Ambiente de demonstração</p>
-      <h1>Finanças do Magno</h1>
-      <p>Base inicial do sistema. Nenhuma conta financeira ou serviço externo está conectado.</p>
-      <section aria-label="Resumo financeiro" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginTop: 28 }}>
-        {["Saldo total", "Receitas do mês", "Despesas do mês"].map((label) => (
-          <article key={label} style={{ border: "1px solid #d9e6e0", borderRadius: 16, padding: 20, background: "#f7faf8" }}>
-            <h2 style={{ fontSize: 15, margin: 0, color: "#52766b" }}>{label}</h2>
-            <p style={{ fontSize: 28, fontWeight: 700, margin: "12px 0 0" }}>R$ 0,00</p>
-          </article>
-        ))}
-      </section>
-    </main>
-  );
+  const [active, setActive] = useState<Page>("Início");
+  return <><style>{`*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#18352d;font:15px system-ui,sans-serif}.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{background:#102a23;color:#eff8f3;padding:28px 16px}.brand{font-size:20px;font-weight:750;margin:0 10px 8px}.sub{color:#abc2b8;margin:0 10px 28px;font-size:12px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#d2e2db;text-align:left;padding:12px;border-radius:10px;font:inherit;cursor:pointer}.nav button[aria-current=page],.nav button:hover{background:#24483c;color:white}.main{padding:32px;max-width:1180px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.eyebrow{color:#52766b;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{margin:5px 0;font-size:30px}.badge{background:#e3eee8;color:#32604e;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card,.empty{background:white;border:1px solid #dce7e1;border-radius:16px;padding:20px}.card span{color:#52766b;font-size:14px}.value{font-size:28px;font-weight:750;margin:14px 0 0}.empty{margin-top:16px;color:#52766b;line-height:1.6}.note{margin-top:24px;color:#71877f;font-size:12px}@media(max-width:760px){.app{grid-template-columns:1fr}.side{padding:18px}.sub{margin-bottom:16px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.main{padding:22px 16px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}`}</style><div className="app"><aside className="side"><p className="brand">Finanças do Magno</p><p className="sub">Controle pessoal</p><nav className="nav" aria-label="Navegação principal">{pages.map((page) => <button key={page} aria-current={active === page ? "page" : undefined} onClick={() => setActive(page)}>{page}</button>)}</nav></aside><main className="main"><header className="top"><div><span className="eyebrow">Protótipo · dados fictícios</span><h1>{active}</h1></div><span className="badge">Nenhum serviço conectado</span></header>{active === "Início" ? <><section className="grid" aria-label="Resumo financeiro">{["Saldo total", "Receitas do mês", "Despesas do mês"].map((label) => <article className="card" key={label}><span>{label}</span><p className="value">R$ 0,00</p></article>)}</section><section className="empty">Ainda não há contas ou lançamentos. Esta tela usa somente valores demonstrativos; nenhum dado financeiro real foi carregado.</section></> : <section className="empty"><strong>{active}</strong><br />Área preparada para a próxima etapa. Nenhum dado real foi carregado e nenhuma operação financeira está habilitada.</section>}<p className="note">Demonstração local · sem conexão com Supabase ou serviços de produção</p></main></div></>;
 }
 
-const rootElement = document.getElementById("root");
-if (!rootElement) throw new Error("Elemento raiz #root não encontrado");
-
-createRoot(rootElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = document.getElementById("root");
+if (!root) throw new Error("Elemento raiz #root não encontrado");
+createRoot(root).render(<React.StrictMode><App /></React.StrictMode>);
