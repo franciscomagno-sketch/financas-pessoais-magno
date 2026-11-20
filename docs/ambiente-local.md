@@ -1,63 +1,46 @@
 # Ambiente local de desenvolvimento e testes
 
-Proposta de configuração para começar o desenvolvimento sem conectar serviços remotos nem usar dados financeiros reais. Nenhuma ferramenta foi instalada e nenhum código de aplicação foi criado.
+Plano aprovado para preparar o desenvolvimento sem conectar serviços remotos nem usar dados financeiros reais. Nenhuma ferramenta foi instalada e nenhum código da aplicação foi criado.
 
 ## Versões recomendadas
 
-- Node.js 24.x LTS, mantendo a versão de correção mais recente dessa linha. O Vite atual exige Node.js 20.19+ ou 22.12+; a linha 24.x atende ao requisito e tem suporte LTS no momento desta proposta.
-- npm fornecido com a instalação do Node.js.
-- React + TypeScript com o template `react-ts` do Vite. O `package-lock.json` deverá registrar as versões exatas de dependências instaladas; evitar fixar números de versão manualmente antes de gerar e testar a aplicação.
-- Supabase CLI como dependência de desenvolvimento do projeto, com a versão exata registrada no `package-lock.json`.
-- Um runtime de contêiner compatível com a API do Docker é pré-requisito para executar a pilha local do Supabase. A instalação do runtime depende do sistema operacional e não será feita automaticamente.
+- Node.js 26.x LTS, na versão de correção mais recente disponível. Em 20/11/2026, a página oficial do Node.js lista as linhas 26, 24 e 22 como LTS; 26 é a LTS mais recente.
+- Vite requer Node.js 20.19+ ou 22.12+. React + TypeScript serão iniciados pelo template oficial `react-ts` do Vite.
+- Usar npm, incluído com Node.js. As versões exatas das dependências serão fixadas no `package-lock.json` quando a aplicação for criada, em vez de serem presumidas agora.
+- Supabase CLI como dependência de desenvolvimento, instalada e fixada no lockfile quando a etapa local do banco for autorizada.
+- A pilha local do Supabase requer um runtime de contêiner compatível com Docker. A instalação depende do sistema operacional e não será feita automaticamente.
 
-## Preparação inicial
+## Fluxo de preparação da aplicação
 
-1. Instalar Node.js 24.x LTS por um método recomendado em nodejs.org e confirmar `node --version` e `npm --version`.
-2. Instalar e iniciar um runtime de contêiner compatível com Docker, se for necessário usar o Supabase local.
-3. No clone local do repositório, criar a aplicação em uma pasta própria:
+No clone local do repositório, após aprovação para iniciar o scaffold:
 
 ```sh
-mkdir app
+npm create vite@latest app -- --template react-ts
 cd app
-npm create vite@latest . -- --template react-ts
 npm install
 npm run dev
-```
-
-4. Conferir a compilação inicial:
-
-```sh
 npm run build
 ```
 
-## Supabase local, somente quando aprovado para essa etapa
+O lockfile resultante deve ser versionado para reproduzir as dependências. Não executar estes comandos nesta etapa.
 
-A CLI pode ser instalada como dependência de desenvolvimento e inicializada localmente:
+## Ambiente de teste isolado
 
-```sh
-npm install --save-dev supabase
-npx supabase init
-npx supabase start
-```
+1. Começar pela interface usando apenas fixtures/dados sintéticos, sem URL, chave ou conexão com Supabase hospedado.
+2. Se a etapa local de banco for autorizada, manter Supabase CLI e a configuração em ambiente local. `supabase init` prepara arquivos do projeto e `supabase start` executa os serviços localmente em contêineres; `supabase stop` os interrompe. Não é necessário vincular um projeto hospedado.
+3. Usar somente dados fictícios. Reinicializar a base de teste local antes das execuções que dependam de estado limpo; nunca importar dados financeiros pessoais.
+4. Manter `.env.local` fora do Git e publicar apenas um exemplo sem valores secretos. Nunca registrar tokens, senhas ou chaves de projetos remotos.
+5. Antes de qualquer teste de escrita, verificar que a configuração aponta para o serviço local e não para um projeto remoto.
 
-Para parar os serviços locais:
+## Limites desta etapa
 
-```sh
-npx supabase stop
-```
-
-`supabase init` cria arquivos de configuração locais; `supabase start` executa a pilha local em contêineres. Não é necessário autenticar ou vincular um projeto hospedado para esse fluxo local.
-
-## Limites de segurança
-
-- Não executar `supabase link`, `supabase db push` nem qualquer comando que alcance projeto remoto nesta etapa.
-- Usar somente dados sintéticos e manter os dados locais separados da produção.
-- Não versionar `.env.local`, senhas, tokens, chaves ou credenciais. Se variáveis locais forem necessárias, manter o arquivo ignorado pelo Git e publicar apenas um exemplo sem valores.
-- Não instalar dependências, criar contêineres ou iniciar serviços até que a configuração seja aprovada e a execução local seja solicitada.
-- Versões de pacotes serão fixadas pelo lockfile gerado na implementação e revistas no primeiro teste reproduzível.
+- Não instalar dependências, criar contêineres, iniciar serviços, criar migrações nem executar testes agora.
+- Não executar `supabase link`, `supabase db push` ou comandos que alcancem projetos remotos.
+- Nenhum site, projeto Supabase existente ou dado de produção será alterado.
+- A próxima execução será apenas scaffold e testes locais, depois de aprovação explícita para iniciar essa implementação. Qualquer conexão remota exige autorização específica separada.
 
 ## Referências oficiais consultadas em 20/11/2026
 
-- Node.js: https://nodejs.org/en/about/previous-releases
-- Vite: https://vite.dev/guide/
-- Supabase CLI e desenvolvimento local: https://supabase.com/docs/guides/local-development/cli/getting-started?platform=linux
+- Node.js Releases: https://nodejs.org/en/about/previous-releases
+- Guia Vite: https://vite.dev/guide/
+- Supabase CLI local: https://supabase.com/docs/guides/local-development/cli/getting-started
