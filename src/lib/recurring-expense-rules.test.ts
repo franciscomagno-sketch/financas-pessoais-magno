@@ -86,7 +86,7 @@ describe("retryPendingRecurringDebits", () => {
     const result = retryPendingRecurringDebits(items, accounts, "2026-11-21");
     expect(result.processedIds).toEqual(["first", "second"]);
     expect(result.remaining).toEqual([]);
-    expect(result.balances0[].balanceCents).toBe(300);
+    expect(result.balances[0].balanceCents).toBe(300);
   });
 
   it("does not mutate the supplied pending items or accounts", () => {
