@@ -62,8 +62,14 @@ describe("projectMonthlyEvents", () => {
   });
 
   it("rejects duplicate event IDs across sources", () => {
-    const input = makeInput();
-    input.recurringDebits[0] = { ...input.recurringDebits[0], id: "income-1" };
+    const base = makeInput();
+    const input: MonthlyProjectionPipelineInput = {
+      ...base,
+      recurringDebits: base.recurringDebits.map((debit) => ({
+        ...debit,
+        id: "income-1",
+      })),
+    };
 
     expect(projectMonthlyEvents(input)).toEqual({
       valid: false,
@@ -72,9 +78,15 @@ describe("projectMonthlyEvents", () => {
   });
 
   it("propagates insufficient funds from the monthly projection", () => {
-    const input = makeInput();
-    input.futureEvents = [];
-    input.accounts[0] = { accountId: "checking", balanceCents: 1_000 };
+    const base = makeInput();
+    const input: MonthlyProjectionPipelineInput = {
+      ...base,
+      futureEvents: [],
+      accounts: base.accounts.map((account) => ({
+        ...account,
+        balanceCents: 1_000,
+      })),
+    };
 
     expect(projectMonthlyEvents(input)).toEqual({
       valid: false,
