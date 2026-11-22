@@ -1,4 +1,8 @@
-import type { ProjectableCardInstallment, ProjectionEventBuilderError, ProjectionEventBuilderInput } from "./projection-event-builder";
+import type {
+  ProjectableCardInstallment,
+  ProjectionEventBuilderError,
+  ProjectionEventBuilderInput,
+} from "./projection-event-builder";
 import { buildProjectionEvents } from "./projection-event-builder";
 import type { ProjectionAccount, ProjectionEvent } from "./projection-rules";
 import { projectMonthlyBalances } from "./projection-rules";
@@ -56,9 +60,16 @@ export function projectMonthlyEvents(
   if (!projected.valid) {
     return {
       valid: false,
-      error: projected.errors as Exclude<MonthlyProjectionPipelineError, ProjectionEventBuilderError>,
+      error: projected.error as Exclude<
+        MonthlyProjectionPipelineError,
+        ProjectionEventBuilderError
+      >,
     };
   }
 
-  return { valid: true, events: built.events, months: projected.months as ProjectedMonth[] };
+  return {
+    valid: true,
+    events: built.events,
+    months: projected.months as ProjectedMonth[],
+  };
 }
