@@ -20,6 +20,8 @@ function App() {
     content = <><section className="grid" aria-label="Categorias de receita e despesa">{empty("Receitas", "Nenhuma categoria de receita cadastrada.")}{empty("Despesas", "Nenhuma categoria de despesa cadastrada.")}</section>{empty("Área demonstrativa", "Cadastro e persistência serão implementados em etapa própria. Nenhum dado real foi carregado.")}</>;
   } else if (active === "Lançamentos") {
     content = <><section className="grid" aria-label="Tipos de lançamento">{["Receitas", "Despesas", "Transferências", "Pagamentos de fatura"].map((kind) => <article className="card" key={kind}><b>{kind}</b><p>Opção prevista para lançamentos.</p></article>)}</section>{empty("Nenhum lançamento", "Os lançamentos aparecerão aqui quando o fluxo de cadastro for implementado.")}</>;
+  } else if (active === "Recorrências") {
+    content = <><section className="grid" aria-label="Visão geral de recorrências">{["Cobranças automáticas", "Cobranças manuais", "Pendências", "Próximos vencimentos"].map((label) => <article className="card" key={label}><span>{label}</span><b>0</b></article>)}</section>{empty("Nenhuma recorrência cadastrada", "As cobranças recorrentes, pendências e próximos vencimentos aparecerão aqui quando o cadastro for implementado.")}</>;
   } else {
     content = empty("Tela preparada para a próxima etapa", "Nenhum dado real ou operação financeira está habilitado.");
   }
