@@ -7,13 +7,13 @@ const plans: BudgetPlan[] = [
 ];
 const actuals: BudgetActual[] = [
   { categoryId: "food", month: "2026-01", amountCents: 12000, accountId: "bank" },
-  { categoryId: "travel", month: "2026-01","amountCents": 2000, accountId: "bank" },
+  { categoryId: "travel", month: "2026-01","amountCents: 2000, accountId: "bank" },
 ];
-const allJanuary = { fromMonth: "2026-01", toMonth: "2026-01" };
+const january = { fromMonth: "2026-01", toMonth: "2026-01" };
 
 describe("budget rules", () => {
-  it("aggregates planned and actual amounts and computes remaining or exceeded values", () => {
-    const result = calculateBudgetReport(plans, actuals, allJanuary);
+  it("aggregates planned and actual amounts, remaining and exceeded", () => {
+    const result = calculateBudgetReport(plans, actuals, january);
     expect(result.valid).toBe(true);
     if (!result.valid) return;
     expect(result.items).toEqual([
@@ -36,38 +36,26 @@ describe("budget rules", () => {
   });
 
   it("rejects duplicate plan IDs", () => {
-    expect(calculateBudgetReport([...plans, { ...plans[0] }], actuals, allJanuary)).toEqual({
-      valid: false,
-      error: "duplicate_plan_id",
-    });
+    expect(calculateBudgetReport([...plans, { ...plans[0] }], actuals, january)).toEqual({ valid: false, error: "duplicate_plan_id" });
   });
 
-  it("rejects invalid entries and invalid month ranges", () => {
-    expect(calculateBudgetReport([{ ...plans[0], amountCents: -1 }], [], allJanuary)).toEqual({
-      valid: false,
-      error: "invalid_data",
-    });
-    expect(calculateBudgetReport(plans, actuals, { fromMonth: "2026-02", toMonth: "2026-01" }).toEqual({
-      valid: false,
-      error: "invalid_month_range",
-    });
+  it("rejects invalid entries and month ranges", () => {
+    expect(calculateBudgetReport([{ ...plans[0], amountCents: -1 }], [], january)).toEqual({ valid: false, error: "invalid_data" });
+    expect(calculateBudgetReport(plans, actuals, { fromMonth: "2026-02", toMonth: "2026-01" })).toEqual({ valid: false, error: "invalid_month_range" });
   });
 
-  it("rejects totals that exceed the safe integer range", () => {
+  it("rejects totals outside the safe integer range", () => {
     const largePlans: BudgetPlan[] = [
       { id: "p1", categoryId: "food", month: "2026-01", amountCents: Number.MAX_SAFE_INTEGER },
       { id: "p2", categoryId: "food", month: "2026-01", amountCents: 1 },
     ];
-    expect(calculateBudgetReport(largePlans, [], allJanuary)).toEqual({
-      valid: false,
-      error: "unsafe_total",
-    });
+    expect(calculateBudgetReport(largePlans, [], january)).toEqual({ valid: false, error: "unsafe_total" });
   });
 
   it("does not mutate input arrays or entries", () => {
     const plansBefore = plans.map((row) => ({ ...row }));
     const actualsBefore = actuals.map((row) => ({ ...row }));
-    calculateBudgetReport(plans, actuals, allJanuary);
+    calculateBudgetReport(plans, actuals, january);
     expect(plans).toEqual(plansBefore);
     expect(actuals).toEqual(actualsBefore);
   });
