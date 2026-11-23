@@ -1,6 +1,11 @@
 name: Generate lockfile
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - implementation/minimal-app
+    paths:
+      - .github/workflows/generate-lockfile.yml
 jobs:
   generate:
     if: github.ref == 'refs/heads/implementation/minimal-app'
