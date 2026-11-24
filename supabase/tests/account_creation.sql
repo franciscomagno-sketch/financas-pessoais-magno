@@ -1,5 +1,13 @@
 \set ON_ERROR_STOP on
 begin;
+insert into auth.users (id, aud, role, email)
+values (
+  '11111111-1111-4111-8111-111111111111',
+  'authenticated',
+  'authenticated',
+  'account-creation-test@example.invalid'
+)
+on conflict (id) do nothing;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $$ declare a jsonb; b jsonb; k uuid := '33333333-3333-4333-8333-333333333333'; i uuid;
