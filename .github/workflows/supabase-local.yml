@@ -48,7 +48,7 @@ jobs:
           insert into auth.users (id, aud, role, email)
           values
             ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'rls-user-one@example.test'),
-            ('22222222-2222-4222-8222-222222222222', 'authenticated', 'rls-user-two@example.test');
+            ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', 'rls-user-two@example.test');
 
           insert into public.finance_accounts (user_id, name, account_type)
           values
