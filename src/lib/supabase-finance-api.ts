@@ -13,7 +13,7 @@ export class SupabaseFinanceApi {
 
   constructor(url: string, private readonly anonKey: string, storage?: Storage | null) {
     if (!url.trim() || !anonKey.trim()) throw new SupabaseFinanceError("Configure a URL e a chave pública do Supabase.");
-    this.url = url.replace(/\\/+$/, "");
+    this.url = url.replace(/\/+$/, "");
     try { this.storage = storage === undefined ? window.sessionStorage : storage; }
     catch { this.storage = null; }
   }
@@ -21,14 +21,13 @@ export class SupabaseFinanceApi {
   private async request(path: string, body?: unknown, token?: string): Promise<any> {
     const response = await fetch(`${this.url}${path}`, {
       method: body === undefined ? "GET" : "POST",
-      headers: { apkey: this.anonKey, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { apikey: this.anonKey, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const text = await response.text();
     let data: any = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-    if (!response.ok) throw new SupabaseFinanceError(data?.message || data?.error_description || data?.error || `Supabase: HTTP ${response.status}
-);
+    if (!response.ok) throw new SupabaseFinanceError(data?.message || data?.error_description || data?.error || `Supabase: HTTP ${response.status}`);
     return data;
   }
 
@@ -75,7 +74,7 @@ export class SupabaseFinanceApi {
     const user = await this.currentUser();
     if (!user) throw new SupabaseFinanceError("Entre na sua conta antes de preparar o cadastro.");
     const result = buildPreview(user.id, { name, type, key: crypto.randomUUID() });
-    if (!result) throw new SupabaseFinanceError("Confira o nome e o tipo da conta.");
+    if (!result) throw new SupabaseFinanceError("Confirm o nome e o tipo da conta.");
     return result;
   }
 
