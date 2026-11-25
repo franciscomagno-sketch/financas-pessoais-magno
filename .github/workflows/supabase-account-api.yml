@@ -1,0 +1,54 @@
+name: Local Supabase Account API
+on:
+  push:
+    branches: [implementation/minimal-app]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  account-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable local Supabase
+        run: supabase start
+      - name: Apply local migrations
+        run: supabase db reset --local
+      - name: Test authenticated create, retry, and user isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          : "${API_URL:?missing local API URL}"
+          : "${ANON_KEY:?missing local anon key}"
+          password='Local-Only-Test-Password-2026!'
+          auth_user() {
+            local email="$1" body login token uid
+            body="$(jq -n --arg e "$email" --arg p "$password" '{email:$e,password:$p}')"
+            curl --fail --silent --show-error --output /dev/null -X POST "$API_URL/auth/v1/signup" -H "apikey: $ANON_KEY" -H 'Content-Type: application/json' -d "$body"
+            login="$(curl --fail --silent --show-error -X POST "$API_URL/auth/v1/token?grant_type=password" -H "apikey: $ANON_KEY" -H 'Content-Type: application/json' -d "$body")"
+            token="$(jq -er '.access_token' <<< "$login")"
+            uid="$(curl --fail --silent --show-error "$API_URL/auth/v1/user" -H "apikey: $ANON_KEY" -H "Authorization: Bearer $token" | jq -er '.id')"
+            printf '%s\n%s\n' "$token" "$uid"
+          }
+          mapfile -t u1 < <(auth_user "account-api-one-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@example.test")
+          mapfile -t u2 < <(auth_user "account-api-two-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@example.test")
+          key="$(python -c 'import uuid; print(uuid.uuid4())')"
+          rpc() { curl --fail --silent --show-error -X POST "$API_URL/rest/v1/rpc/create_finance_account" -H "apikey: $ANON_KEY" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$(jq -n --arg n "$2" --arg k "$key" '{p_name:$n,p_account_type:"checking",p_idempotency_key:$k}')"; }
+          first="$(rpc "${u1[0]}" 'API Account One')"
+          jq -e --arg uid "${u1[1]}" '.status=="created" and .account.user_id==$uid' <<< "$first" >/dev/null
+          id="$(jq -er '.account.id' <<< "$first")"
+          retry="$(rpc "${u1[0]}" 'API Account One')"
+          jq -e --arg uid "${u1[1]}" --arg id "$id" '.status=="already_created" and .account.user_id==$uid and .account.id==$id' <<< "$retry" >/dev/null
+          other="$(rpc "${u2[0]}" 'API Account Two')"
+          jq -e --arg uid "${u2[1]}" --arg id "$id" '.status=="created" and .account.user_id==$uid and .account.id!=$id' <<< "$other" >/dev/null
+          echo 'Account API passed: create, idempotent retry, and per-user isolation.'
+      - name: Stop disposable local Supabase
+        if: always()
+        run: supabase stop --no-backup || true
