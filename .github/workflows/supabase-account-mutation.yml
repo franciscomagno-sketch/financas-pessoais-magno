@@ -1,0 +1,43 @@
+name: Local Account Mutation Integration
+on:
+  push:
+    branches:
+      - implementation/minimal-app
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-account-mutation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-account-mutation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  account-mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable local Supabase
+        run: supabase start
+      - name: Apply local migrations
+        run: supabase db reset --local
+      - name: Run account mutation integration test
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --filter 'name=supabase_db_' --format '{{.Names}}' | head -n 1)"
+          if [[ -z "$db_container" ]]; then
+            echo "Local Supabase database container was not found." >&2
+            exit 1
+          fi
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/account_mutation.sql
+      - name: Stop disposable local Supabase
+        if: always()
+        run: supabase stop --no-backup
