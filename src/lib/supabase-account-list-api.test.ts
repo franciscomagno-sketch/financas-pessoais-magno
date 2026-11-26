@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SupabaseAccountListApi } from "../src/lib/supabase-account-list-api";
+import { SupabaseAccountListApi, type AccountListSession } from "./supabase-account-list-api";
 
-const session = {
+const session: AccountListSession = {
   access_token: "user-access-token",
   user: { id: "user-1" },
 };
 
-function createApi(getSession = async () => session) {
+function createApi(getSession: () => Promise<AccountListSession> = async () => session) {
   return new SupabaseAccountListApi(
     "https://example.supabase.co/",
     "public-anon-key",
@@ -61,9 +61,9 @@ describe("SupabaseAccountListApi", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(
-      createApi(async () => null).list(),
-    ).rejects.toThrow("Entre na sua conta para consultar as contas.");
+    await expect(createApi(async () => null).list()).rejects.toThrow(
+      "Entre na sua conta para consultar as contas.",
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
