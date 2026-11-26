@@ -8,8 +8,7 @@ type AuthSession = {
   access_token: string;
   user?: { id?: string } | null;
 } | null;
-
-type rpcError = { message?: string; error_description?: string; error?: string };
+type RpcError = { message?: string; error_description?: string; error?: string };
 
 export class SupabaseAccountMutationApi {
   private readonly url: string;
@@ -19,11 +18,10 @@ export class SupabaseAccountMutationApi {
     private readonly anonKey: string,
     private readonly getSession: () => Promise<AuthSession>,
   ) {
-    const normalizedUrl = url.trim().replace(/\/+$/, "");
-    if (!normalizedUrl || !anonKey.trim()) {
+    this.url = url.trim().replace(/\/+$/, "");
+    if (!this.url || !anonKey.trim()) {
       throw new Error("Configure a URL e a chave pública do Supabase.");
     }
-    this.url = normalizedUrl;
   }
 
   async apply(
@@ -31,25 +29,24 @@ export class SupabaseAccountMutationApi {
     approved: AccountMutationPreview | null,
   ) {
     const transport: AccountMutationTransport = {
-      authenticatedUserId: async () => {
-        const session = await this.getSession();
-        return session?.user?.id ?? null;
-      },
+      authenticatedUserId: async () => (await this.getSession())?.user?.id ?? null,
       mutateAccount: async (args) => {
         const session = await this.getSession();
         if (!session?.access_token || session.user?.id !== preview.ownerId) {
           throw new Error("A sessão autenticada não corresponde à conta autorizada.");
         }
-
-        const response = await fetch(`${this.url}/rest/v1/rpc/mutate_finance_account`, {
-          method: "POST",
-          headers: {
-            apikey: this.anonKey,
-            Authorization: `Bearer ${session.access_token}`,
-            "Content-Type": "application/json",
+        const response = await fetch(
+          `${this.url}/rest/v1/rpc/mutate_finance_account`,
+          {
+            method: "POST",
+            headers: {
+              apikey: this.anonKey,
+              Authorization: `Bearer ${session.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(args),
           },
-          body: JSON.stringify(args),
-        });
+        );
         const text = await response.text();
         let data: unknown = null;
         try {
@@ -67,7 +64,6 @@ export class SupabaseAccountMutationApi {
         return data;
       },
     };
-
     return applyAccountMutation(transport, preview, approved);
   }
 }
