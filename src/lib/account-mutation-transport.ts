@@ -1,6 +1,6 @@
 import { mutationRpcArguments, previewMatches, type AccountMutationPreview } from "./account-mutation";
 
-type rpcArgs = ReturnType<typeof mutationRpcArguments>;
+type RpcArgs = ReturnType<typeof mutationRpcArguments>;
 type RpcResult = { status: "updated" | "deactivated" | "already_applied"; account: Record<string, unknown> };
 export type AccountMutationTransport = {
   authenticatedUserId(): Promise<string | null>;
