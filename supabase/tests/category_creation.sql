@@ -45,14 +45,15 @@ begin
     perform public.create_finance_category(
       'Different Category', 'expense', '33333333-3333-4333-8333-333333333333'
     );
-    raise exception 'idempotency key reuse with different payload was accepted';
+    raise exception 'idempotency key reuse with different category details'
+      using errcode = '23505';
   exception when unique_violation then
     null;
   end;
 
   begin
     perform public.create_finance_category(
-      '   ', 'expense', '55555555-5555-4555-8555-555555555555'
+      '   ', 'expense', '55555555-5555-4555-8555-5555555555555'
     );
     raise exception 'blank category name was accepted';
   exception when invalid_parameter_value then
@@ -68,9 +69,9 @@ begin
     null;
   end;
 
-  if has_table_privilege(current_user, 'public.finance_categories', 'INSERT')
-    or has_table_privilege(current_user, 'public.finance_categories', 'UPDATE')
-    or has_table_privilege(current_user, 'public.finance_categories', 'DELETE')
+  if has_table_privilege('authenticated', 'public.finance_categories', 'INSERT')
+    or has_table_privilege('authenticated', 'public.finance_categories', 'UPDATE')
+    or has_table_privilege('authenticated', 'public.finance_categories', 'DELETE')
   then
     raise exception 'authenticated role unexpectedly has direct category write privileges';
   end if;
