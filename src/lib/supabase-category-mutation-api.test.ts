@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SupabaseCategoryMutationApi } from "./supabase-category-mutation-api";
+import {
+  SupabaseCategoryMutationApi,
+  type CategoryMutationSession,
+} from "./supabase-category-mutation-api";
 
 const preview = { ownerId: "user-1", categoryId: "cat-1", name: "Mercado", type: "expense" as const, active: false };
 const session = { access_token: "token-1", user: { id: "user-1" } };
 const row = { id: "cat-1", user_id: "user-1", name: "Mercado", category_type: "expense", is_active: false };
 const ok = { status: "updated", category: row };
-const api = (getSession = async () => session) => new SupabaseCategoryMutationApi("https://example.supabase.co", "anon-key", getSession);
+const api = (getSession: () => Promise<CategoryMutationSession> = async () => session) => new SupabaseCategoryMutationApi("https://example.supabase.co", "anon-key", getSession);
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
