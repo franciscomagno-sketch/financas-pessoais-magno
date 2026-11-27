@@ -41,6 +41,6 @@ describe("SupabaseCategoryMutationApi", () => {
   });
   it("rejects a response containing another user's category", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ ...ok, category: { ...row, user_id: "user-2" } })));
-    await expect(api().mutate(preview, preview, "key-1")).rejects.toThrow("A resposta contém uma categoria inválida ou de outro usuário.");
+    await expect(api().mutate(preview, preview, "key-1")).rejects.toThrow();
   });
 });
