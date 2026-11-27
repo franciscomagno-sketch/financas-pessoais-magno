@@ -53,7 +53,7 @@ begin
 
   begin
     perform public.create_finance_category(
-      '   ', 'expense', '55555555-5555-4555-8555-5555555555555'
+      '   ', 'expense', '55555555-5555-4555-8555-555555555555'
     );
     raise exception 'blank category name was accepted';
   exception when invalid_parameter_value then
