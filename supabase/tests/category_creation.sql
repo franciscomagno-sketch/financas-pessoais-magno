@@ -90,12 +90,14 @@ $$;
 
 reset role;
 do $$
+declare
+  operation_count integer;
 begin
   if not exists (
     select 1
     from public.finance_category_operations
     where user_id = '11111111-1111-4111-8111-111111111111'
-      and idempotency_key = '33333333-3333-4333-8333-333333333333'
+      and idempotency_key = '33333333-3333-4333-8333-8333-3333333333333'
       and action = 'category_created'
       and category_id is not null
       and request_payload->>'name' = 'RPC Test Category'
