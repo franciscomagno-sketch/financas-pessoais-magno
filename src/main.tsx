@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { AccountCreationFlow } from "./AccountCreationFlow";
 import { AccountListPanel } from "./AccountListPanel";
 import { AccountManagementPanel } from "./AccountManagementPanel";
+import { CategoryListPanel } from "./CategoryListPanel";
 
 const pages = ["Início", "Contas", "Cartões", "Lançamentos", "Recorrências", "Categorias", "Orçamentos e relatórios", "Histórico"] as const;
 type Page = (typeof pages)[number];
@@ -32,7 +33,7 @@ function App() {
         {nums[page] && <div className="grid">{nums[page]!.map((item) => <article key={item}><small>{item}</small><h2>R$ 0,00</h2></article>)}</div>}
         {history && <><div className="grid two">{["Inclusões", "Alterações", "Cancelamentos", "Autorizações"].map((item) => <article key={item}><small>{item}</small><h2>0</h2></article>)}</div><div className="grid two"><article><b>Atividade recente</b><p>Inclusões, edições e cancelamentos serão listados após a implementação.</p></article><article><b>Autorizações</b><p>Prévias autorizadas e resultados aparecerão aqui. Nenhuma nesta demonstração.</p></article></div><p>Histórico demonstrativo vazio; nenhum dado real ou ação financeira está sendo registrado.</p></>}
         {transactions && <div className="grid two">{["Receitas", "Despesas", "Transferências", "Pagamentos de fatura"].map((item) => <article key={item}><b>{item}</b><p>Opção prevista para lançamentos.</p></article>)}</div>}
-        {categories && <div className="grid two"><article><b>Receitas</b><p>Nenhuma categoria de receita cadastrada.</p></article><article><b>Despesas</b><p>Nenhuma categoria de despesa cadastrada.</p></article></div>}
+        {categories && <CategoryListPanel />}
         {budgets && <div className="grid two"><article><b>Orçamentos</b><p>Planejado versus realizado por período, conta e categoria.</p></article><article><b>Relatórios</b><p>Relatórios financeiros serão exibidos após a implementação dos dados.</p></article></div>}
         {empty[page] && <section>{empty[page]}</section>}
         <p><small>Demonstração local • sem Supabase, dados reais ou operações financeiras.</small></p>
