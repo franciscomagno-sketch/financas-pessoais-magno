@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - main
+      - implementation/minimal-app
 jobs:
   verify:
     runs-on: ubuntu-latest
