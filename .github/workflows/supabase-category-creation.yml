@@ -43,7 +43,16 @@ jobs:
             echo "Local Supabase database container was not found." >&2
             exit 1
           fi
-          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/category_creation.sql
+          log_file="$(mktemp)"
+          set +e
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose < supabase/tests/category_creation.sql 2>&1 | tee "$log_file"
+          test_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$test_status" -ne 0 ]]; then
+            diagnostic="$(tail -n 12 "$log_file" | tr '\n' ' ' | cut -c1-3000)"
+            printf '::error file=.github/workflows/supabase-category-creation.yml,line=26,title=PostgreSQL integration test failed::%s\n' "$diagnostic"
+          fi
+          exit "$test_status"
 
       - name: Stop disposable local Supabase
         if: always()
