@@ -70,12 +70,12 @@ describe("calculateAccountBalance", () => {
       kind: "unknown",
       amountCents: 100,
       status: "posted",
-    } as AccountMovement;
+    } as unknown as AccountMovement;
     const invalidStatus = {
       kind: "income",
       amountCents: 100,
       status: "scheduled",
-    } as AccountMovement;
+    } as unknown as AccountMovement;
 
     expect(() => calculateAccountBalance([invalidKind])).toThrow(
       "invalid_movement_kind",
