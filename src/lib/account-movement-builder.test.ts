@@ -68,9 +68,9 @@ describe("buildAccountMovements", () => {
   });
 
   it.each([
-    ["credit", "credit"],
-    ["debit", "debit"],
-  ] as const)("preserves %s adjustment direction", (direction) => {
+    { direction: "credit" as const },
+    { direction: "debit" as const },
+  ])("preserves $direction adjustment direction", ({ direction }) => {
     const [movement] = buildAccountMovements({
       ...common,
       type: "adjustment",
