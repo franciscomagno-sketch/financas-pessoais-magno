@@ -1,4 +1,5 @@
-import { PaymentPart, validatePaymentSplit } from "./payment-split";
+import { validatePaymentSplit } from "./payment-split";
+import type { PaymentPart } from "./payment-split";
 
 export type ExpenseLedgerStatus = "posted" | "pending";
 
