@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - implementation/minimal-app
+      - integration/category-page-682a360
   pull_request:
     branches:
       - main
+      - implementation/minimal-app
 jobs:
   verify:
     runs-on: ubuntu-latest
