@@ -94,7 +94,7 @@ describe("buildAccountMovements", () => {
       direction,
       amount_cents,
       movement_number: movement_number,
-    })))).toEqual([
+    }))).toEqual([
       { account_id: "account-a", direction: "debit", amount_cents: 500, movement_number: 1 },
       { account_id: "account-b", direction: "debit", amount_cents: 750, movement_number: 2 },
     ]);
