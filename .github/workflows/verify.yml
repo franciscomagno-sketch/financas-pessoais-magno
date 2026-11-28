@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - implementation/minimal-app
+      - integration/category-page-682a360
   pull_request:
     branches:
       - main
