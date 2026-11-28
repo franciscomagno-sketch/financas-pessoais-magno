@@ -4,6 +4,7 @@ on:
     branches:
       - implementation/minimal-app
       - integration/category-page-682a360
+      - implementation/transactions-foundation
   pull_request:
     branches:
       - main
