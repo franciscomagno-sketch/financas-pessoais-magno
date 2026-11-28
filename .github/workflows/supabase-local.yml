@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - implementation/minimal-app
+      - implementation/transactions-foundation
     paths:
       - "supabase/**"
       - ".github/workflows/supabase-local.yml"
@@ -107,6 +108,17 @@ jobs:
             exit 1
           fi
           docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/category_rls.sql
+
+      - name: Run transaction account movement integration test
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --filter 'name=supabase_db_' --format '{{.Names}}' | head -n 1)"
+          if [[ -z "$db_container" ]]; then
+            echo "Local Supabase database container was not found." >&2
+            exit 1
+          fi
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/transaction_account_movements.sql
 
       - name: Stop disposable local Supabase
         if: always()
