@@ -30,12 +30,17 @@ BEGIN
   INSERT INTO public.finance_transaction_payment_parts
     (user_id, transaction_id, part_number, payment_method, amount_cents, account_id)
   VALUES
-    ('11111111-1111-4111-8111-111111111111', transaction_id, 1, 'account', 7000, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1');
+    ('11111111-1111-4111-8111-111111111111', transaction_id, 1, 'account', 7000, 'aaaaaaaa-aaaa-4aaa-8aaa-8aaaaaaaaaa1');
 
   INSERT INTO public.finance_transaction_payment_parts
     (user_id, transaction_id, part_number, payment_method, amount_cents, card_id)
   VALUES
     ('11111111-1111-4111-8111-111111111111', transaction_id, 2, 'card', 3000, 'cccccccc-cccc-4ccc-8ccc-ccccccccccc3');
+
+  INSERT INTO public.finance_transaction_account_movements
+    (user_id, transaction_id, movement_number, account_id, direction, amount_cents)
+  VALUES
+    ('11111111-1111-4111-8111-111111111111', transaction_id, 1, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'debit', 7000);
 
   INSERT INTO public.finance_transactions
     (id, user_id, transaction_type, amount_cents, description, occurred_on, status)
@@ -46,6 +51,11 @@ BEGIN
     (user_id, transaction_id, part_number, payment_method, amount_cents, account_id)
   VALUES
     ('22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999', 1, 'account', 5000, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2');
+
+  INSERT INTO public.finance_transaction_account_movements
+    (user_id, transaction_id, movement_number, account_id, direction, amount_cents)
+  VALUES
+    ('22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999', 1, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2', 'debit', 5000);
 END;
 $$;
 
