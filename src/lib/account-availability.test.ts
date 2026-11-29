@@ -3,8 +3,8 @@ import { validateAccountAvailability } from "./account-availability";
 import type { AccountMovementDraft } from "./account-movement-builder";
 
 const accounts = [
-  { id: "cash", userId: "user-1", isDactive: true, balanceCents: 1_000 },
-  { id: "checking", userId: "user-1", isDactive: true, balanceCents: 800 },
+  { id: "cash", userId: "user-1", isActive: true, balanceCents: 1_000 },
+  { id: "checking", userId: "user-1", isActive: true, balanceCents: 800 },
 ];
 
 function movement(
@@ -24,7 +24,7 @@ function movement(
 }
 
 describe("validateAccountAvailability", () => {
-  it("returns the updated balances after valid credits and debits", () => {
+  it("returns updated balances after valid credits and debits", () => {
     const result = validateAccountAvailability({
       userId: "user-1",
       accounts,
@@ -65,7 +65,7 @@ describe("validateAccountAvailability", () => {
     expect(() =>
       validateAccountAvailability({
         userId: "user-1",
-        accounts: [{...accounts[0], isActive: false}],
+        accounts: [{ ...accounts[0], isActive: false }],
         movements: [movement("cash", "debit", 100)],
       }),
     ).toThrow("account_inactive");
@@ -121,4 +121,4 @@ describe("validateAccountAvailability", () => {
       }),
     ).toThrow("invalid_account_balance");
   });
-}
+});
