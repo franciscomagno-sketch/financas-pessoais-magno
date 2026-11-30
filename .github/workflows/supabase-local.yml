@@ -25,7 +25,7 @@ jobs:
         with:
           version: latest
       - name: Start disposable local Supabase database only
-        run: supabase start --exclude studio,imgproxy,kong,auth,rest,realtime,storage-api,vector,postgres-meta,edge-runtime,logflare,analytics,supavisor
+        run: supabase start --exclude studio,imgproxy,kong,gotrue,postgrest,realtime,storage-api,vector,postgres-meta,edge-runtime,logflare,mailpit,supavisor
       - name: Apply local migrations
         run: supabase db reset --local
       - name: Verify account row-level security and read-only access
