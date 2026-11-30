@@ -92,8 +92,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.authorize_finance_transaction()
-  from public, anon, authenticated, service_role;grant execute on function public.authorize_finance_transaction(uuid, text, uuid, jsonb)
+revoke all on function public.authorize_finance_transaction(uuid, text, uuid, jsonb)
+  from public, anon, authenticated, service_role;
+grant execute on function public.authorize_finance_transaction(uuid, text, uuid, jsonb)
   to authenticated;
 
 comment on table public.finance_transaction_authorizations is
