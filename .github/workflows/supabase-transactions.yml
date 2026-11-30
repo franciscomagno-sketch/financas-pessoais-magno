@@ -28,7 +28,7 @@ jobs:
           version: latest
 
       - name: Start disposable local Supabase database only
-        run: supabase start --exclude studio,imgproxy,kong,auth,rest,realtime,storage-api,vector,postgres-meta,edge-runtime,logflare,analytics,supavisor
+        run: supabase start --exclude gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Apply local migrations
         run: supabase db reset --local
@@ -45,6 +45,6 @@ jobs:
           docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
             < supabase/tests/transactions_and_payment_parts.sql
 
-      - name: Stop disposable local Supabase
+      - name: Stop disposable local supabase
         if: always()
         run: supabase stop --no-backup
