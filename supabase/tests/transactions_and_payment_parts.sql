@@ -30,7 +30,7 @@ BEGIN
   INSERT INTO public.finance_transaction_payment_parts
     (user_id, transaction_id, part_number, payment_method, amount_cents, account_id)
   VALUES
-    ('11111111-1111-4111-8111-111111111111', transaction_id, 1, 'account', 7000, 'aaaaaaaa-aaaa-4aaa-8aaa-8aaaaaaaaaa1');
+    ('11111111-1111-4111-8111-111111111111', transaction_id, 1, 'account', 7000, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1');
 
   INSERT INTO public.finance_transaction_payment_parts
     (user_id, transaction_id, part_number, payment_method, amount_cents, card_id)
@@ -79,7 +79,7 @@ BEGIN
   IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid = 'public.finance_transactions'::regclass)
      OR NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid = 'public.finance_transaction_payment_parts'::regclass) THEN
     RAISE EXCEPTION 'row-level security is not forced on transaction tables';
-  END IF;
+  END;
 END;
 $$;
 
