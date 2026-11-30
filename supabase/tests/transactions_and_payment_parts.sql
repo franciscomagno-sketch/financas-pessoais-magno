@@ -79,7 +79,7 @@ BEGIN
   IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid = 'public.finance_transactions'::regclass)
      OR NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid = 'public.finance_transaction_payment_parts'::regclass) THEN
     RAISE EXCEPTION 'row-level security is not forced on transaction tables';
-  END;
+  END IF;
 END;
 $$;
 
