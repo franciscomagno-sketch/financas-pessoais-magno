@@ -27,8 +27,8 @@ jobs:
         with:
           version: latest
 
-      - name: Start disposable local Supabase
-        run: supabase start --exclude kong
+      - name: Start disposable local Supabase database only
+        run: supabase start --exclude studio,imgproxy,kong,auth,rest,realtime,storage-api,vector,postgres-meta,edge-runtime,logflare,analytics,supavisor
 
       - name: Apply local migrations
         run: supabase db reset --local
