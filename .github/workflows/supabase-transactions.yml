@@ -27,6 +27,12 @@ jobs:
         with:
           version: latest
 
+      - name: Pre-pull PostgreSQL image from GHCR
+        run: |
+          set -euo pipefail
+          docker pull ghcr.io/supabase/postgres:17.12.0.002
+          docker tag ghcr.io/supabase/postgres:17.12.0.002 public.ecr.aws/supabase/postgres:17.12.0.002
+
       - name: Start disposable local Supabase database only
         shell: bash
         run: |
