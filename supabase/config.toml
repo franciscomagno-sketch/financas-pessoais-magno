@@ -1,1 +1,4 @@
 project_id = "financas-pessoais-magno"
+
+[db]
+major_version = 17
