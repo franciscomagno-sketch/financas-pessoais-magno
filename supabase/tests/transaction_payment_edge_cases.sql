@@ -13,6 +13,7 @@ SET CONSTRAINTS ALL DEFERRED;
 BEGIN
 INSERT INTO public.finance_transactions(id,user_id,transaction_type,amount_cents,description,occurred_on,status) VALUES(bad,u,'expense',4000,'Bad sum',current_date,'posted');
 INSERT INTO public.finance_transaction_payment_parts(user_id,transaction_id,part_number,payment_method,amount_cents,account_id) VALUES(u,bad,1,'account',3000,a);
+INSERT INTO public.finance_transaction_account_movements(user_id,transaction_id,movement_number,account_id,direction,amount_cents) VALUES(u,bad,1,a,'debit',3000);
 SET CONSTRAINTS ALL IMMEDIATE;
 EXCEPTION WHEN SQLSTATE 'P0001' THEN
 IF position('payment parts must contain' IN SQLERRM)=0 THEN RAISE; END IF;
