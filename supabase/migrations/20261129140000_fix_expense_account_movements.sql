@@ -52,7 +52,7 @@ begin
     from public.finance_transaction_payment_parts p
     where p.user_id = v_user_id and p.transaction_id = v_transaction_id and p.payment_method = 'account';
     if v_count <> v_parts or v_credits <> 0 or v_debits <> v_part_cents then
-      raise exception 'Expense account movements must match account-paid payment parts' using errcode='23514';
+      raise exception 'Expense account movements must match account-paid payment parts (transaction %, account-paid parts %, account-paid cents %, movement count %, credit cents %, debit cents %)', v_transaction_id, v_parts, v_part_cents, v_count, v_credits, v_debits using errcode='23514';
     end if;
   elsif v_count <> 0 then
     raise exception 'This transaction type cannot have account movements' using errcode='23514';
