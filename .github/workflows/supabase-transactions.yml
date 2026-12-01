@@ -63,9 +63,9 @@ jobs:
             echo "Local Supabase database container was not found." >&2
             exit 1
           fi
-          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose \
             < supabase/tests/transactions_and_payment_parts.sql
-          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose \
             < supabase/tests/transaction_payment_edge_cases.sql
 
       - name: Stop disposable local supabase
