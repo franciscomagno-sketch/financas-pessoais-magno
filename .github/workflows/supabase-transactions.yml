@@ -27,7 +27,7 @@ jobs:
         with:
           version: latest
 
-      - name: Pre-pull PostgreSQL image from GHCR
+      - name: Pre-Pull PostgreSQL image from GHCR
         run: |
           set -euo pipefail
           docker pull ghcr.io/supabase/postgres:17.12.0.002
@@ -65,6 +65,8 @@ jobs:
           fi
           docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
             < supabase/tests/transactions_and_payment_parts.sql
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            < supabase/tests/transaction_payment_edge_cases.sql
 
       - name: Stop disposable local supabase
         if: always()
