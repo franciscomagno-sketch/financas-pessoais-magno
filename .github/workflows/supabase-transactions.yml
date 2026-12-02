@@ -45,7 +45,7 @@ jobs:
             if [[ "${attempt}" -lt 3 ]]; then
               delay=$((attempt * 30))
               echo "Startup failed; retrying in ${delay} seconds." >&2
-              sleep "${delay}"
+              sleep "$delay"
             fi
           done
           echo "Local Supabase database failed to start after 3 attempts." >&2
@@ -54,7 +54,7 @@ jobs:
       - name: Apply local migrations
         run: supabase db reset --local
 
-      - name: Run transaction and payment-part SQL tests
+      - name: Run transaction, payment-part, and authorized RPC SQL tests
         shell: bash
         run: |
           set -euo pipefail
@@ -67,6 +67,8 @@ jobs:
             < supabase/tests/transactions_and_payment_parts.sql
           docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose \
             < supabase/tests/transaction_payment_edge_cases.sql
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose \
+            < supabase/tests/authorized_account_expense_rpc.sql
 
       - name: Stop disposable local supabase
         if: always()
