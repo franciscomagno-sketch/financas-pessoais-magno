@@ -1,0 +1,47 @@
+name: Apply restricted transaction patch
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: Unified diff for src/AccountExpenseFlow.tsx only
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: restricted-transaction-patch
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: implementation/transactions-foundation
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate and apply patch
+        env:
+          PATCH_INPUT: ${{ inputs.patch }}
+        run: |
+          set -euo pipefail
+          patch_file="$RUNNER_TEMP/change.patch"
+          printf '%s' "$PATCH_INPUT" > "$patch_file"
+          test "$(grep -c '^diff --git ' "$patch_file")" -eq 1
+          grep -Fxq 'diff --git a/src/AccountExpenseFlow.tsx b/src/AccountExpenseFlow.tsx' "$patch_file"
+          git apply --check "$patch_file"
+          git apply "$patch_file"
+          git diff --check
+          test "$(git diff --name-only)" = 'src/AccountExpenseFlow.tsx'
+          npm ci
+          npm test
+          npm run build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/AccountExpenseFlow.tsx
+          git commit -m 'feat: include category in expense preview'
+          git push origin HEAD:refs/heads/implementation/transactions-foundation
