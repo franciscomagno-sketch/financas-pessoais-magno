@@ -1,9 +1,9 @@
-name: Apply restricted transaction patch
+name: Restricted transaction patch
 on:
   workflow_dispatch:
     inputs:
       patch:
-        description: Diff limited to the two transaction UI files
+        description: Diff limited to two transaction UI files
         required: true
         type: string
 permissions:
@@ -19,37 +19,32 @@ jobs:
     permissions:
       contents: read
     outputs:
-      base_sha: ${{ steps.base.outputs.sha }}
+      base: ${{ steps.base.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: implementation/transactions-foundation
+          persist-credentials: false
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
-      - name: Apply allowed patch without write access
+      - name: Validate patch, test and build without write permission
         env:
-          PATCH_INPUT: ${{ inputs.patch }}
+          PATCH: ${{ inputs.patch }}
+        shell: bash
         run: |
           set -euo pipefail
-          p="$RUNNER_TEMP/change.patch"
-          printf '%s' "$PATCH_INPUT" > "$p"
-          n=$(grep -c '^diff --git ' "$p")
-          test "$n" -ge 1 && test "$n" -le 2
-          while IFS= read -r h; do
-            case "$h" in
-              'diff --git a/src/AccountExpenseFlow.tsx b/src/AccountExpenseFlow.tsx'|'diff --git a/src/TransactionsPanel.tsx b/src/TransactionsPanel.tsx') ;;
-              *) exit 1 ;;
-            esac
-          done < <(grep '^diff --git ' "$p")
-          test "$(grep '^diff --git ' "$p" | sort -u | wc -l)" -eq "$n"
-          git apply --check "$p" && git apply "$p"
-          git diff --check
+          p="$RUNNER_TEMP/p.diff"; printf '%s' "$PATCH" > "$p"
+          n=$(grep -c '^diff --git ' "$p" || true); test "$n" -ge 1 && test "$n" -le 2
+          if grep '^diff --git ' "$p" | grep -Ev '^diff --git a/src/(AccountExpenseFlow|TransactionsPanel)\.tsx b/src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
+          git apply --check "$p"; git apply "$p"; git diff --check
           test -n "$(git diff --name-only)"
-          git diff --name-only | grep -Ev '^(src/AccountExpenseFlow\.tsx|src/TransactionsPanel\.tsx)$' && exit 1 || true
+          if git diff --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
+          if git diff --summary | grep -q 'mode change'; then exit 1; fi
+          test -z "$(git ls-files --others --exclude-standard)"
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -61,28 +56,31 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.validate.outputs.base_sha }}
-      - name: Apply only the validated paths and commit
+          ref: ${{ needs.validate.outputs.base }}
+      - name: Revalidate and push only after successful checks
         env:
-          PATCH_INPUT: ${{ inputs.patch }}
+          PATCH: ${{ inputs.patch }}
+          BASE: ${{ needs.validate.outputs.base }}
+        shell: bash
         run: |
           set -euo pipefail
-          p="$RUNNER_TEMP/change.patch"
-          printf '%s' "$PATCH_INPUT" > "$p"
-          n=$(grep -c '^diff --git ' "$p")
-          test "$n" -ge 1 && test "$n" -le 2
-          while IFS= read -r h; do
-            case "$h" in
-              'diff --git a/src/AccountExpenseFlow.tsx b/src/AccountExpenseFlow.tsx'|'diff --git a/src/TransactionsPanel.tsx b/src/TransactionsPanel.tsx') ;;
-              *) exit 1 ;;
-            esac
-          done < <(grep '^diff --git ' "$p")
-          git apply --check "$p" && git apply "$p"
-          git diff --name-only | grep -Ev '^(src/AccountExpenseFlow\.tsx|src/TransactionsPanel\.tsx)$' && exit 1 || true
+          git fetch origin refs/heads/implementation/transactions-foundation
+          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
+          p="$RUNNER_TEMP/p.diff"; printf '%s' "$PATCH" > "$p"
+          n=$(grep -c '^diff --git ' "$p" || true); test "$n" -ge 1 && test "$n" -le 2
+          if grep '^diff --git ' "$p" | grep -Ev '^diff --git a/src/(AccountExpenseFlow|TransactionsPanel)\.tsx b/src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
+          git apply --check "$p"; git apply "$p"; git diff --check
+          test -n "$(git diff --name-only)"
+          if git diff --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
+          if git diff --summary | grep -q 'mode change'; then exit 1; fi
+          test -z "$(git ls-files --others --exclude-standard)"
           git add -- src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx
-          git diff --cached --quiet && exit 1
+          git diff --cached --check
+          test -n "$(git diff --cached --name-only)"
+          if git diff --cached --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
+          git diff --quiet
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'feat: include category in expense preview'
