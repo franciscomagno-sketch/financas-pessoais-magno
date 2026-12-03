@@ -6,6 +6,10 @@ import {
   type ListedAccount,
 } from "./lib/supabase-account-list-api";
 import { SupabaseAuthorizedAccountExpenseApi } from "./lib/supabase-authorized-account-expense-api";
+import {
+  SupabaseCategoryListApi,
+  type ListedCategory,
+} from "./lib/supabase-category-list-api";
 
 function readSession(): Promise<AccountListSession> {
   try {
@@ -25,11 +29,13 @@ export function TransactionsPanel() {
     return url && key
       ? {
           accounts: new SupabaseAccountListApi(url, key, readSession),
+          categories: new SupabaseCategoryListApi(url, key, readSession),
           expenses: new SupabaseAuthorizedAccountExpenseApi(url, key, readSession),
         }
       : null;
   });
   const [accounts, setAccounts] = useState<ListedAccount[]>([]);
+  const [categories, setCategories] = useState<ListedCategory[]>([]);
   const [message, setMessage] = useState("Carregando contas...");
 
   useEffect(() => {
@@ -52,6 +58,16 @@ export function TransactionsPanel() {
         setAccounts([]);
         setMessage(error instanceof Error ? error.message : "Não foi possível consultar as contas.");
       });
+    clients.categories
+      .list()
+      .then((result) => {
+        if (!current) return;
+        setCategories(result.filter((c) => c.type === "expense" && c.active));
+      })
+      .catch(() => {
+        if (!current) return;
+        setCategories([]);
+      });
     return () => {
       current = false;
     };
@@ -66,6 +82,7 @@ export function TransactionsPanel() {
         <AccountExpenseFlow
           api={clients.expenses}
           accounts={accounts.map(({ id, name, active }) => ({ id, name, active }))}
+          categories={categories.map(({ id, name }) => ({ id, name }))}
         />
       )}
     </section>
