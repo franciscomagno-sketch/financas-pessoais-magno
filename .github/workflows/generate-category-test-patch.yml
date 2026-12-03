@@ -1,0 +1,64 @@
+name: Generate category test patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_b64:
+        description: "Patch em Base64 para os dois caminhos autorizados"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout da base exata
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ac84f737be68932d32e7d1c28542f42f4718d08f
+          persist-credentials: false
+
+      - name: Aplicar e conferir caminhos
+        shell: bash
+        env:
+          PATCH_B64: ${{ inputs.patch_b64 }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ac84f737be68932d32e7d1c28542f42f4718d08f"
+          test -z "$(git status --porcelain)"
+          printf '%s' "$PATCH_B64" | base64 --decode > "$RUNNER_TEMP/input.patch"
+          git apply --check "$RUNNER_TEMP/input.patch"
+          git apply "$RUNNER_TEMP/input.patch"
+          git add -N -- supabase/tests/authorized_account_expense_category.sql
+          git diff --check
+          actual="$(git diff --name-only | LC_ALL=C sort)"
+          expected="$(printf '%s\n' \
+            .github/workflows/supabase-transactions.yml \
+            supabase/tests/authorized_account_expense_category.sql | LC_ALL=C sort)"
+          test "$actual" = "$expected"
+
+      - name: Gerar diff, gzip e checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p patch-artifact
+          git diff --binary --no-ext-diff -- \
+            .github/workflows/supabase-transactions.yml \
+            supabase/tests/authorized_account_expense_category.sql \
+            > "$RUNNER_TEMP/category-test.patch"
+          test -s "$RUNNER_TEMP/category-test.patch"
+          gzip -n -9 < "$RUNNER_TEMP/category-test.patch" > patch-artifact/category-test.patch.gz
+          (cd patch-artifact && sha256sum category-test.patch.gz > category-test.patch.gz.sha256)
+          cp "$RUNNER_TEMP/category-test.patch" patch-artifact/category-test.patch
+          cat patch-artifact/category-test.patch.gz.sha256
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: category-test-patch
+          path: patch-artifact/
+          if-no-files-found: error
+          retention-days: 7
