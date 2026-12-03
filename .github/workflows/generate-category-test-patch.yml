@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       patch_b64:
-        description: "Patch em Base64 para os dois caminhos autorizados"
+        description: "Patch gzip em Base64 para os dois caminhos autorizados"
         required: true
         type: string
 
@@ -21,7 +21,7 @@ jobs:
           ref: ac84f737be68932d32e7d1c28542f42f4718d08f
           persist-credentials: false
 
-      - name: Aplicar e conferir caminhos
+      - name: Applicar e conferir caminhos
         shell: bash
         env:
           PATCH_B64: ${{ inputs.patch_b64 }}
@@ -29,10 +29,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "ac84f737be68932d32e7d1c28542f42f4718d08f"
           test -z "$(git status --porcelain)"
-          printf '%s' "$PATCH_B64" | base64 --decode > "$RUNNER_TEMP/input.patch"
+          printf '%s' "$PATCH_B64" | base64 --decode | gzip --decompress > "$RUNNER_TEMP/input.patch"
           git apply --check "$RUNNER_TEMP/input.patch"
           git apply "$RUNNER_TEMP/input.patch"
-          git add -N -- supabase/tests/authorized_account_expense_category.sql
+          git ad -N -- supabase/tests/authorized_account_expense_category.sql
           git diff --check
           actual="$(git diff --name-only | LC_ALL=C sort)"
           expected="$(printf '%s\n' \
