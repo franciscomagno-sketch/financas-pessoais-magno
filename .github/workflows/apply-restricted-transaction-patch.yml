@@ -40,7 +40,7 @@ jobs:
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
           git diff --check
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@59933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
