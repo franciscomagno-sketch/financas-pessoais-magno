@@ -15,7 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read }
-    outputs: { base: ${{ steps.apply.outputs.base }} }
+    outputs:
+      base: "${{ steps.apply.outputs.base }}"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: { ref: implementation/transactions-foundation, persist-credentials: false }
@@ -27,19 +28,19 @@ jobs:
           test "$(git rev-parse HEAD)" = "$BASE"
           git fetch --no-tags origin "$PATCH_COMMIT"
           mkdir -p "$RUNNER_TEMP/p"
-          git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz"
+          git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNER_TEMP/p/categoria-despesa.diff.gz"
           git show "$PATCH_COMMIT:$PATCH_FILE.sha256" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
-          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TEMP/p/expected"
-          cmp "$RUNNER_TEMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
-          (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
-          gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
-          git apply --check "$RUNNER_TEMP/p/patch.diff"
-          git apply "$RUNNER_TEMP/p/patch.diff"
+          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TMP/p/expected"
+          cmp "$RUNNER_TMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          (cd "$RUNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
+          gzip -dc "$RUNNER_TMP/p/categoria-despesa.diff.gz" > "$RUNER_TEMP/p/patch.diff"
+          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply "$RUNER_TEMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
           git diff --check
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@59933ea5288caeca8642d1e84afbd3f7d6820020
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
@@ -65,12 +66,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/p"
           git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz"
           git show "$PATCH_COMMIT:$PATCH_FILE.sha256" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
-          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TEMP/p/expected"
-          cmp "$RUNNER_TEMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
-          (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
-          gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
-          git apply --check "$RUNNER_TEMP/p/patch.diff"
-          git apply "$RUNNER_TEMP/p/patch.diff"
+          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TMP/p/expected"
+          cmp "$RUNNER_TMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          (cd "$RUNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
+          gzip -dc "$RUNNER_TMP/p/categoria-despesa.diff.gz" > "$RUNER_TEMP/p/patch.diff"
+          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply "$RUNER_TEMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
           git diff --check
