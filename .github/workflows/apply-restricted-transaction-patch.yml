@@ -1,50 +1,46 @@
 name: Restricted transaction patch
 on:
   workflow_dispatch:
-    inputs:
-      patch:
-        description: Diff limited to two transaction UI files
-        required: true
-        type: string
-permissions:
-  contents: read
-concurrency:
-  group: restricted-transaction-patch
-  cancel-in-progress: false
+permissions: { contents: read }
+concurrency: { group: restricted-transaction-patch, cancel-in-progress: false }
+env:
+  PATCH_COMMIT: 57ea7e1e543aa59ae8f54b169c2a12d3ea97b693
+  PATCH_FILE: patches/categoria-despesa.diff.gz
+  PATCH_SHA256: 53f3fa148d769c17876e9cb85593b5eacd6e5e43cb37365c517be131962c1cb8
+  BASE: 1061087760628e06873ea94c558448c3e324204c
+  TARGET: implementation/transactions-foundation
 jobs:
   validate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-    outputs:
-      base: ${{ steps.base.outputs.sha }}
+    permissions: { contents: read }
+    outputs: { base: ${{ steps.apply.outputs.base }} }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: implementation/transactions-foundation
-          persist-credentials: false
-      - id: base
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 22
-          cache: npm
-      - name: Validate patch, test and build without write permission
-        env:
-          PATCH: ${{ inputs.patch }}
+        with: { ref: implementation/transactions-foundation, persist-credentials: false }
+      - id: apply
+        name: Verify pinned patch and allowlist
         shell: bash
         run: |
           set -euo pipefail
-          p="$RUNNER_TEMP/p.diff"; printf '%s' "$PATCH" > "$p"
-          n=$(grep -c '^diff --git ' "$p" || true); test "$n" -ge 1 && test "$n" -le 2
-          if grep '^diff --git ' "$p" | grep -Ev '^diff --git a/src/(AccountExpenseFlow|TransactionsPanel)\.tsx b/src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
-          git apply --check "$p"; git apply "$p"; git diff --check
-          test -n "$(git diff --name-only)"
-          if git diff --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
-          if git diff --summary | grep -q 'mode change'; then exit 1; fi
-          test -z "$(git ls-files --others --exclude-standard)"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git fetch --no-tags origin "$PATCH_COMMIT"
+          mkdir -p "$RUNNER_TEMP/p"
+          git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz"
+          git show "$PATCH_COMMIT:$PATCH_FILE.sha256" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TMP/p/expected"
+          cmp "$RUNNER_TMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
+          gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
+          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply "$RUNNER_TEMP/p/patch.diff"
+          expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
+          git diff --check
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -53,35 +49,36 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ needs.validate.outputs.base }}
-      - name: Revalidate and push only after successful checks
-        env:
-          PATCH: ${{ inputs.patch }}
-          BASE: ${{ needs.validate.outputs.base }}
+        with: { ref: ${{ needs.validate.outputs.base }} }
+      - name: Revalidate and push only allowlisted files
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin refs/heads/implementation/transactions-foundation
-          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
-          p="$RUNNER_TEMP/p.diff"; printf '%s' "$PATCH" > "$p"
-          n=$(grep -c '^diff --git ' "$p" || true); test "$n" -ge 1 && test "$n" -le 2
-          if grep '^diff --git ' "$p" | grep -Ev '^diff --git a/src/(AccountExpenseFlow|TransactionsPanel)\.tsx b/src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
-          git apply --check "$p"; git apply "$p"; git diff --check
-          test -n "$(git diff --name-only)"
-          if git diff --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
-          if git diff --summary | grep -q 'mode change'; then exit 1; fi
-          test -z "$(git ls-files --others --exclude-standard)"
+          git fetch origin "refs/heads/$TARGETzrefs/remotes/origin/$TARGET"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git rev-parse "refs/remotes/origin/$TARGET")" = "$BASE"
+          if test -n "$(git status --porcelain)"; then echo 'Unexpected worktree changes' >&2; exit 1; fi
+          git fetch --no-tags origin "$PATCH_COMMIT"
+          mkdir -p "$RUNNER_TEMP/p"
+          git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz"
+          git show "$PATCH_COMMIT:$PATCH_FILE.sha256" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TEMP/p/expected"
+          cmp "$RUNNER_TEMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
+          gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
+          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply "$RUNNER_TEMP/p/patch.diff"
+          expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
+          git diff --check
           git add -- src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx
+          test "$(git diff --cached --name-only | LC_ALL=C sort)" = "$expected"
           git diff --cached --check
-          test -n "$(git diff --cached --name-only)"
-          if git diff --cached --name-status --no-renames | grep -Ev '^M[[:space:]]+src/(AccountExpenseFlow|TransactionsPanel)\.tsx$'; then exit 1; fi
-          git diff --quiet
+          if git diff --cached --quiet; then echo 'No changes to commit' >&2; exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'feat: include category in expense preview'
-          git push origin HEAD:refs/heads/implementation/transactions-foundation
+          git push origin "HEAE:refs/heads/$TARGET"
