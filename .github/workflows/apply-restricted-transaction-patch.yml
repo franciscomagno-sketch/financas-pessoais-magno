@@ -29,11 +29,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/p"
           git show "$PATCH_COMMIT:$PATCH_FILE" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz"
           git show "$PATCH_COMMIT:$PATCH_FILE.sha256" > "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
-          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TMP/p/expected"
-          cmp "$RUNNER_TMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
+          printf '%s  categoria-despesa.diff.gz\n' "$PATCH_SHA256" > "$RUNNER_TEMP/p/expected"
+          cmp "$RUNNER_TEMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
           (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
           gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
-          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply --check "$RUNNER_TEMP/p/patch.diff"
           git apply "$RUNNER_TEMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin "refs/heads/$TARGETzrefs/remotes/origin/$TARGET"
+          git fetch origin "refs/heads/$TARGET:refs/remotes/origin/$TARGET"
           test "$(git rev-parse HEAD)" = "$BASE"
           test "$(git rev-parse "refs/remotes/origin/$TARGET")" = "$BASE"
           if test -n "$(git status --porcelain)"; then echo 'Unexpected worktree changes' >&2; exit 1; fi
@@ -69,7 +69,7 @@ jobs:
           cmp "$RUNNER_TEMP/p/expected" "$RUNNER_TEMP/p/categoria-despesa.diff.gz.sha256"
           (cd "$RUNNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
           gzip -dc "$RUNNER_TEMP/p/categoria-despesa.diff.gz" > "$RUNNER_TEMP/p/patch.diff"
-          git apply --check "$RUNNER_TMP/p/patch.diff"
+          git apply --check "$RUNNER_TEMP/p/patch.diff"
           git apply "$RUNNER_TEMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
@@ -81,4 +81,4 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'feat: include category in expense preview'
-          git push origin "HEAE:refs/heads/$TARGET"
+          git push origin "HEAD:refs/heads/$TARGET"
