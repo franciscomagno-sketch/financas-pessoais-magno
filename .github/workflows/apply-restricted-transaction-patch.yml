@@ -35,7 +35,7 @@ jobs:
           (cd "$RUNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
           gzip -dc "$RUNNER_TMP/p/categoria-despesa.diff.gz" > "$RUNER_TEMP/p/patch.diff"
           git apply --check "$RUNNER_TMP/p/patch.diff"
-          git apply "$RUNER_TEMP/p/patch.diff"
+          git apply "$RUNNER_TMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
           git diff --check
@@ -53,7 +53,8 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with: { ref: ${{ needs.validate.outputs.base }} }
+        with:
+          ref: 1061087760628e06873ea94c558448c3e324204c
       - name: Revalidate and push only allowlisted files
         shell: bash
         run: |
@@ -71,7 +72,7 @@ jobs:
           (cd "$RUNER_TEMP/p" && sha256sum -c categoria-despesa.diff.gz.sha256)
           gzip -dc "$RUNNER_TMP/p/categoria-despesa.diff.gz" > "$RUNER_TEMP/p/patch.diff"
           git apply --check "$RUNNER_TMP/p/patch.diff"
-          git apply "$RUNER_TEMP/p/patch.diff"
+          git apply "$RUNNER_TMP/p/patch.diff"
           expected="$(printf '%s\n' src/AccountExpenseFlow.tsx src/TransactionsPanel.tsx | LC_ALL=C sort)"
           test "$(git diff --name-only | LC_ALL=C sort)" = "$expected"
           git diff --check
